@@ -263,7 +263,7 @@ export class HuloPaymentsPlugin {
 
     static startEvaluation(): void {
         if (!HuloPaymentsPlugin.evalClientInternal) {
-            HuloPaymentsPlugin.evalClientInternal = new EvaluationClient({ packageName: PKG_NAME, packageVersion: PKG_VERSION });
+            HuloPaymentsPlugin.evalClientInternal = new EvaluationClient({ packageName: PKG_NAME, packageVersion: PKG_VERSION, site: () => HuloPaymentsPlugin.licenceHost || null });
             if (HuloPaymentsPlugin.statsProvider) HuloPaymentsPlugin.evalClientInternal.setStatsProvider(HuloPaymentsPlugin.statsProvider);
             HuloPaymentsPlugin.evalClientInternal.start();
         }
