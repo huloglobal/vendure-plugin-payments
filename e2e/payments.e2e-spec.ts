@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { TransactionalConnection, mergeConfig } from '@vendure/core';
 import { createTestEnvironment, registerInitializer, MysqlInitializer, testConfig } from '@vendure/testing';
 import { createHmac } from 'crypto';

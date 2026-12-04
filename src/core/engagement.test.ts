@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { describe, expect, it } from 'vitest';
 import { formatStat } from '@huloglobal/vendure-licence-sdk';
 import { STAT_DEFS, methodConnected, setupItemsFrom, toDigestStat, webhookConfigured } from './engagement-rules';

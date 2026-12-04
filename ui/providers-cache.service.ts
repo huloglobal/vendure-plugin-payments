@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { getServerLocation } from '@vendure/admin-ui/core';

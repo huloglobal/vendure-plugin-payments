@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * The hosted checkout page: one HTML document that can drive every
  * provider's client (Stripe Payment Element, Adyen Drop-in, PayPal buttons,

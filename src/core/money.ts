@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Money helpers. Vendure stores every amount in minor units of the order's
  * currency (pence, cents…). Providers mostly agree, with two exceptions:

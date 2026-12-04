@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Provider fallback after a decline (premium, per channel: Settings →
  * Routing → "Fall back to the next provider on decline").

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { Body, Controller, Get, Param, Post, Req, Res } from '@nestjs/common';
 import { ChannelService, EntityRelationPaths, Logger, Order, OrderService, RequestContext, RequestContextService, TransactionalConnection } from '@vendure/core';
 import { randomBytes } from 'crypto';

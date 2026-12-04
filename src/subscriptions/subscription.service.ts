@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { formatMoney } from '../core/money';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { Logger, Order, Payment, TransactionalConnection } from '@vendure/core';

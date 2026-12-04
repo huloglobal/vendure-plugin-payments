@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * The shared HULO plugin e-mail design: a 600px white card on a grey
  * background, the merchant's logo (or store name) over a 3px accent bar,

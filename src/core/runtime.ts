@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Runtime hooks installed by the plugin class so feature modules never
  * import it (which would create an import cycle through the handlers).

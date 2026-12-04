@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Allow, Ctx, CustomerService, ForbiddenError, Permission, RequestContext, Transaction, UserInputError } from '@vendure/core';
 import gql from 'graphql-tag';

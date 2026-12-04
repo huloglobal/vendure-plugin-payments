@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Tiny HTTP helpers on the platform `fetch` (Node 18+). The plugin carries
  * no provider SDKs: every provider is a handful of REST calls, and keeping

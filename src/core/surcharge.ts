@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { Order } from '@vendure/core';
 
 export type SurchargeRule = { type: 'percent' | 'fixed'; value: number; label?: string };

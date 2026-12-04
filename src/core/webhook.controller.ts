@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { Controller, Param, Post, Req, Res } from '@nestjs/common';
 import { Logger } from '@vendure/core';
 import type { Request, Response } from 'express';

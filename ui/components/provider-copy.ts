@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Plain-language copy about each provider, shared by the Payments page, the
  * payment-method list column and the payment-method detail panel.

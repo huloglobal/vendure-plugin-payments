@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { LanguageCode, PaymentMethodEligibilityChecker } from '@vendure/core';
 
 const label = (v: string) => [{ languageCode: LanguageCode.en, value: v }];
