@@ -5,6 +5,12 @@ documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project
 adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1] — 2026-12-10
+
+### Security
+- Adyen `liveUrlPrefix` must be a plain host label, so the API key can only go to Adyen.
+- The hosted payment page accent colour must be a colour value (no CSS injection from settings).
+
 ## [0.6.0] — 2026-12-04
 
 ### Changed
