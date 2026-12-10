@@ -17,6 +17,9 @@ function baseUrl(args: ProviderArgs): string {
     if (String(args.environment) === 'live') {
         const prefix = String(args.liveUrlPrefix || '').trim();
         if (!prefix) throw new Error('Adyen live needs liveUrlPrefix (Customer Area → Developers → API URLs)');
+        // The prefix is a host label (e.g. 1797a841fbb37ca7-AdyenDemo): anything else (`evil.example/x?`)
+        // would send the API key to a host of the caller's choosing.
+        if (!/^[A-Za-z0-9-]{1,100}$/.test(prefix)) throw new Error('Adyen liveUrlPrefix must be the prefix only (letters, digits and dashes), e.g. 1797a841fbb37ca7-AdyenDemo');
         return `https://${prefix}-checkout-live.adyenpayments.com/checkout/${VERSION}`;
     }
     return `https://checkout-test.adyen.com/${VERSION}`;

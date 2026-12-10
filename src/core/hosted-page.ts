@@ -33,6 +33,12 @@ export const esc = (s: any) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': 
 /** A value embedded inside `<script>`: JSON with `<`, U+2028 and U+2029 escaped so it can never close the script block. */
 export const js = (v: any) => JSON.stringify(v ?? '').replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
+/** The brand colour goes into a `<style>` block: only a plain CSS colour (hex, rgb()/hsl(), a name), never a value that could end the rule. */
+export function safeAccent(v: unknown): string {
+    const s = String(v ?? '').trim();
+    return /^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla)\([0-9.,%\s]{1,40}\)|[a-zA-Z]{1,30})$/.test(s) ? s : '#1d4ed8';
+}
+
 function money(minor: number, currency: string, locale: string): string {
     try { return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(minor / 100); } catch { return `${(minor / 100).toFixed(2)} ${currency}`; }
 }
@@ -53,7 +59,7 @@ export function renderHostedPage(m: HostedPageModel, nonce = ''): string {
     return `<!doctype html><html lang="${esc((m.locale.split(/[-_]/)[0] || 'en').replace(/[^a-zA-Z]/g, '').slice(0, 3) || 'en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Pay ${money(m.amount, m.currency, m.locale)} · ${esc(m.brand)}</title>
 <style>
-:root{--accent:${esc(m.accent || '#1d4ed8')};--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f6f7f9}
+:root{--accent:${esc(safeAccent(m.accent))};--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f6f7f9}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 .wrap{max-width:960px;margin:0 auto;padding:24px 16px;display:grid;gap:20px;grid-template-columns:1fr}
 @media(min-width:820px){.wrap{grid-template-columns:1.2fr .8fr;padding:40px 24px}}

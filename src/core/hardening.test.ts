@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 HULO Global Limited
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { js, renderHostedPage } from './hosted-page';
+import { js, renderHostedPage, safeAccent } from './hosted-page';
+import { adyenProvider } from '../providers/adyen';
 import { addInterval, SubscriptionService } from '../subscriptions/subscription.service';
 import { parseHandler, redactArgs } from './credentials';
 import { configureRuntime } from './runtime';
@@ -80,5 +81,24 @@ describe('handler args', () => {
         expect(r.secretKey).toBe('secret…wxyz');
         expect(r.webhookSecret).toBe('••••••••');
         expect(r.publishableKey).toBe('pk_test_1');
+    });
+});
+
+describe('2026-12-10 review', () => {
+    afterEach(() => vi.unstubAllGlobals());
+    it('Adyen liveUrlPrefix cannot point the API key at another host', async () => {
+        const calls: string[] = [];
+        vi.stubGlobal('fetch', vi.fn(async (url: string) => { calls.push(url); return { ok: true, status: 200, text: async () => '{}' }; }));
+        for (const prefix of ['evil.example/x?', 'evil.example#', 'a b', 'x@evil.example']) {
+            await adyenProvider.verifyCredentials({ environment: 'live', liveUrlPrefix: prefix, apiKey: 'secret', merchantAccount: 'M' }).catch(() => undefined);
+        }
+        expect(calls.filter(u => !/^https:\/\/[A-Za-z0-9-]+-checkout-live\.adyenpayments\.com\//.test(u))).toEqual([]);
+    });
+    it('the hosted page accent is a colour only', () => {
+        expect(safeAccent('#123456')).toBe('#123456');
+        expect(safeAccent('rgb(1, 2, 3)')).toBe('rgb(1, 2, 3)');
+        expect(safeAccent('red;}body{background:url(https://x)')).toBe('#1d4ed8');
+        const html = renderHostedPage(model({ accent: 'red}</style><script>alert(1)</script>' }));
+        expect(html).toContain('--accent:#1d4ed8;');
     });
 });
