@@ -5,6 +5,16 @@ documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project
 adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.2] — 2026-12-14
+
+### Fixed
+- **MySQL 8.** The hosted page's session columns `completingAt`, `sessionCount` and `payLink` are added at start-up with `ADD COLUMN IF NOT EXISTS`, which MySQL 8 rejects with a syntax error that the plugin took for "already exists". So on MySQL 8 the columns were never added, and opening the hosted checkout page or a pay link failed. The indexes `idx_hpt_channel` and `idx_hulo_payment_txref` and the unique `uq_hs_order_variant` (`CREATE [UNIQUE] INDEX IF NOT EXISTS`) were never made there either. Licence SDK 0.16.1 turns each statement into an `information_schema` check and a plain one. Nothing changes on MariaDB or PostgreSQL.
+- The admin's channel and payment-method lookups go through the licence SDK's dialect adapter like the rest of the plugin's SQL.
+- Needs `@huloglobal/vendure-licence-sdk` 0.16.1 or later (MySQL 8 support; ids as numbers on PostgreSQL).
+
+### Changed
+- Checked on MySQL 8.4, MariaDB 12 and PostgreSQL 17: the full end-to-end suite passes on each, as a fresh install and as an upgrade from 0.6.1 and 0.3.8.
+
 ## [0.6.1] — 2026-12-10
 
 ### Security
