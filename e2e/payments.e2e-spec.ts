@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 HULO Global Limited
 import { TransactionalConnection, mergeConfig } from '@vendure/core';
-import { createTestEnvironment, registerInitializer, MysqlInitializer, testConfig } from '@vendure/testing';
+import { createTestEnvironment, testConfig } from '@vendure/testing';
 import { createHmac } from 'crypto';
 import gql from 'graphql-tag';
 import { initialData } from '../../../e2e-shared/initial-data';
+import { e2eDatabase, infoSchemaScope } from '../../../e2e-shared/db';
+import { adapterFor } from '@huloglobal/vendure-licence-sdk';
 import { HuloPaymentsPlugin } from '../src/plugin';
 import { LedgerService } from '../src/core/ledger.service';
 import { SubscriptionService } from '../src/subscriptions/subscription.service';
@@ -20,19 +22,16 @@ import { PaymentsService } from '../src/core/payments.service';
  * covered by the unit suite against recorded shapes.
  *   PAY_E2E_DB_HOST PAY_E2E_DB_PORT PAY_E2E_DB_USER PAY_E2E_DB_PASS (PAY_E2E_DB_NAME, default hulo_pay_e2e)
  */
-const DB = process.env.PAY_E2E_DB_HOST
-    ? { host: process.env.PAY_E2E_DB_HOST, port: Number(process.env.PAY_E2E_DB_PORT || 3306), username: process.env.PAY_E2E_DB_USER || 'root', password: process.env.PAY_E2E_DB_PASS || '' }
-    : null;
+const DB = e2eDatabase({ legacyPrefix: 'PAY' });
 
 const PORT = 3068;
 const BASE = `http://localhost:${PORT}`;
-const run = DB ? describe : describe.skip;
+const run = DB.describe;
 
-run('@huloglobal/vendure-plugin-payments (MariaDB)', () => {
-    registerInitializer('mysql', new MysqlInitializer());
+run(`@huloglobal/vendure-plugin-payments (${DB.label})`, () => {
     const config = mergeConfig(testConfig, {
         apiOptions: { port: PORT },
-        dbConnectionOptions: { type: 'mysql' as const, host: DB?.host, port: DB?.port, username: DB?.username, password: DB?.password, database: process.env.PAY_E2E_DB_NAME || 'hulo_pay_e2e', synchronize: true },
+        dbConnectionOptions: DB.dbConnectionOptions,
         plugins: [HuloPaymentsPlugin.init({ publicBaseUrl: BASE, disableScheduler: true })],
     });
     const { server, adminClient } = createTestEnvironment(config);
@@ -186,8 +185,8 @@ run('@huloglobal/vendure-plugin-payments (MariaDB)', () => {
         const rep = await fetch(`${BASE}/hulo-payments/csp-report`, { method: 'POST', headers: { 'content-type': 'application/csp-report' }, body: JSON.stringify({ 'csp-report': { 'document-uri': h2.huloHostedCheckout.url, 'violated-directive': 'script-src', 'blocked-uri': 'https://evil.test/x.js' } }) });
         expect(rep.status).toBe(204);
         // hulo_hosted_session.orderId is stored as text (UUID id strategies).
-        const [col]: any[] = await (server as any).app.get(TransactionalConnection).rawConnection.query(`SELECT DATA_TYPE AS dt FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'hulo_hosted_session' AND column_name = 'orderId'`);
-        expect(String(col.dt).toLowerCase()).toBe('varchar');
+        const [col]: any[] = await adapterFor((server as any).app.get(TransactionalConnection).rawConnection).query(`SELECT DATA_TYPE AS dt FROM information_schema.columns WHERE ${infoSchemaScope(DB)} AND table_name = 'hulo_hosted_session' AND LOWER(column_name) = 'orderid'`);
+        expect(String(col.dt).toLowerCase()).toBe(DB.engine === 'postgres' ? 'character varying' : 'varchar');
     });
 
     it('adds a provider to a channel as a disabled, named placeholder method', async () => {
@@ -227,7 +226,7 @@ run('@huloglobal/vendure-plugin-payments (MariaDB)', () => {
 
     it('0.5.0: subscriptions are listed per channel and alerts take the channel branding', async () => {
         const conn = (server as any).app.get(TransactionalConnection) as TransactionalConnection;
-        await conn.rawConnection.query(
+        await adapterFor(conn.rawConnection).query(
             `INSERT INTO hulo_subscription (provider, providerSubscriptionRef, channelId, customerEmail, orderCode, variantId, variantName, amount, currency, status, createdAt, updatedAt)
              VALUES ('hulo-stripe', 'sub_ch2', 2, 'two@example.test', 'CH2ORDER', 1, 'Plan', 1000, 'GBP', 'active', NOW(), NOW())`);
         expect((await subs().list({ channelId: 1 })).items.map(i => i.providerSubscriptionRef)).not.toContain('sub_ch2');
@@ -236,7 +235,7 @@ run('@huloglobal/vendure-plugin-payments (MariaDB)', () => {
         expect((await subs().stats(1)).active).toBe(0);
         const b = await getRuntime().channelBranding(1);
         expect(b).toEqual({ storeName: 'Staging shop', accentColor: null, logoUrl: null });
-        await conn.rawConnection.query(`DELETE FROM hulo_subscription WHERE providerSubscriptionRef = 'sub_ch2'`);
+        await adapterFor(conn.rawConnection).query(`DELETE FROM hulo_subscription WHERE providerSubscriptionRef = 'sub_ch2'`);
     });
     // ── 0.3.3: surcharge follows the method charged; provider confirmations bound to the payment ──
     const shopClient = () => {

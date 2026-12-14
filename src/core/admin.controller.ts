@@ -108,7 +108,7 @@ export class HuloPaymentsAdminController {
         const own = inDefaultChannel(ctx) ? undefined : Number(ctx.channelId);
         const methods = await listHuloMethods(this.connection, own);
         const base = getRuntime().publicBaseUrl().replace(/\/$/, '');
-        const allChannels: any[] = await this.connection.rawConnection.query(`SELECT id, code FROM channel ORDER BY id`).catch(() => []);
+        const allChannels: any[] = await adapterFor(this.connection.rawConnection).query(`SELECT id, code FROM channel ORDER BY id`).catch(() => []);
         const channels = own ? allChannels.filter(c => Number(c.id) === own) : allChannels;
         return res.json({
             webhookBase: `${base}/hulo-payments/webhook/`,
@@ -127,7 +127,7 @@ export class HuloPaymentsAdminController {
     @Get('settings')
     async settings(@Ctx() ctx: RequestContext, @Res() res: Response, @Query() q: any) {
         if (denyUnlessAdmin(ctx, res, false)) return;
-        const channels: any[] = await this.connection.rawConnection.query(`SELECT id, code FROM channel ORDER BY id`).catch(() => []);
+        const channels: any[] = await adapterFor(this.connection.rawConnection).query(`SELECT id, code FROM channel ORDER BY id`).catch(() => []);
         const visible = inDefaultChannel(ctx) ? channels : channels.filter(c => Number(c.id) === Number(ctx.channelId));
         const all = await Promise.all(visible.map(async c => ({ channelCode: c.code, ...(await this.ledger.getSettings(Number(c.id))) })));
         const want = scopedChannel(ctx, q.channelId);
@@ -277,7 +277,7 @@ export class HuloPaymentsAdminController {
             const channels: any[] = await adapterFor(this.connection.rawConnection).query(`SELECT id, code FROM channel WHERE id = ?`, [channelId]).catch(() => []);
             const channelCode = String(channels[0]?.code || '');
             const suffix = channelId > 1 && channelCode ? `-${channelCode.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 20)}` : '';
-            const taken = new Set(((await this.connection.rawConnection.query(`SELECT code FROM payment_method`).catch(() => [])) as any[]).map(r => String(r.code)));
+            const taken = new Set(((await adapterFor(this.connection.rawConnection).query(`SELECT code FROM payment_method`).catch(() => [])) as any[]).map(r => String(r.code)));
             let methodCode = `${code}${suffix}`.slice(0, 60);
             for (let n = 2; taken.has(methodCode) && n < 50; n++) methodCode = `${code}${suffix}-${n}`.slice(0, 60);
             const args = this.withDefaults(code, {});

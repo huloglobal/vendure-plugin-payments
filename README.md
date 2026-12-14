@@ -57,7 +57,7 @@ provider gets the same features and every payment lands in the same ledger:
   failures, renewals and pay-links by provider and day, success rate,
   webhook deliveries, subscriptions, settings — under **Sales → Payments**.
 
-Works on MySQL, MariaDB and PostgreSQL. No provider SDKs: each provider is
+Works on MySQL 8, MariaDB and PostgreSQL. No provider SDKs: each provider is
 a few REST calls on the platform `fetch`.
 
 ## In the admin
